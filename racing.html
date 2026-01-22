@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Racing Game</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            margin: auto;
+            background: black;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// Game variables
+let carx = 0, cary = 450;
+let obstx = 0, obsty = -100;
+let obst1x = 0, obst1y = -400;
+let score = 0;
+let speed = 5;
+let laney = 0;
+
+const lanes = [-100, 0, 100];
+
+// Convert turtle coords → canvas coords
+function tx(x) { return x + 200; }
+function ty(y) { return 600 - y; }
+
+// Draw car
+function drawCar() {
+    ctx.fillStyle = "red";
+    ctx.fillRect(tx(carx) - 15, ty(cary) - 60, 30, 60);
+}
+
+// Draw obstacle
+function drawObstacle(x, y) {
+    ctx.fillStyle = "blue";
+    ctx.fillRect(tx(x) - 15, ty(y) - 60, 30, 60);
+}
+
+// Move obstacles
+function moveObstacle() {
+    obsty += speed;
+    if (obsty > 650) {
+        obsty = -100;
+        obstx = lanes[Math.floor(Math.random() * 3)];
+        score++;
+    }
+}
+
+function moveObstacle1() {
+    obst1y += speed;
+    if (obst1y > 650) {
+        obst1y = -100;
+        obst1x = lanes[Math.floor(Math.random() * 3)];
+    }
+}
+
+// Collision detection
+function collision(x, y) {
+    return (
+        carx === x &&
+        cary < y + 60 &&
+        cary + 60 > y
+    );
+}
+
+// Draw lane lines
+function drawLanes() {
+    ctx.strokeStyle = "white";
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath();
+    ctx.moveTo(150, laney);
+    ctx.lineTo(150, 600);
+    ctx.moveTo(250, laney);
+    ctx.lineTo(250, 600);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    laney += speed;
+    if (laney > 40) laney = 0;
+}
+
+// Draw score
+function drawScore() {
+    ctx.fillStyle = "red";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 10, 30);
+}
+
+// Controls
+document.addEventListener("keydown", e => {
+    if ((e.key === "ArrowLeft" || e.key === "a") && carx > -100)
+        carx -= 100;
+    if ((e.key === "ArrowRight" || e.key === "d") && carx < 100)
+        carx += 100;
+});
+
+canvas.addEventListener("click", e => {
+    const x = e.offsetX - 200;
+    if (x > 0 && carx < 100) carx += 100;
+    if (x < 0 && carx > -100) carx -= 100;
+});
+
+// Game loop
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawLanes();
+    drawCar();
+
+    drawObstacle(obstx, obsty);
+    drawObstacle(obst1x, obst1y);
+
+    moveObstacle();
+    moveObstacle1();
+
+    if (collision(obstx, obsty) || collision(obst1x, obst1y)) {
+        score = 0;
+        obsty = -100;
+        obst1y = -400;
+    }
+
+    drawScore();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
